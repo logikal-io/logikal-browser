@@ -7,7 +7,7 @@ from importlib import import_module
 from pathlib import Path
 from sys import stderr
 from time import sleep
-from typing import Any
+from typing import Any, Literal
 
 from logikal_utils.path import tmp_path
 from logikal_utils.testing import hide_traceback
@@ -277,6 +277,25 @@ class Browser(ABC, WebDriver):
 
         """
         ActionChains(self).move_to_element(element).perform()
+
+    def scroll_to(
+        self,
+        element: WebElement,
+        *,
+        block: Literal['start', 'center', 'end', 'nearest'] = 'start',
+        inline: Literal['start', 'center', 'end', 'nearest'] = 'nearest',
+    ) -> None:
+        """
+        Scroll an element into view without animation.
+
+        Args:
+            element: The element to scroll to.
+            block: The alignment along the block axis.
+            inline: The alignment along the inline axis.
+
+        """
+        options = {'behavior': 'instant', 'block': block, 'inline': inline}
+        self.execute_script('arguments[0].scrollIntoView(arguments[1]);', element, options)
 
     def wait_for_element(
         self,
