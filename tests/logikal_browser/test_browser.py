@@ -84,26 +84,35 @@ def test_hover_resize(live_url: LiveURL, get_browser: GetBrowserFixture) -> None
     settings = replace(scenarios.desktop.settings, height=400, full_page_height=False)
     browser = get_browser(settings=settings)
     browser.get(live_url('hover'))
-    browser.check('before_hover')
+    browser.check('hover_resize_before')
 
     # Button
     button = browser.find_element(By.CSS_SELECTOR, 'button')
     browser.hover(button)
-    browser.check('after_hover')
+    browser.check('hover_resize_after')
     browser.settings = replace(settings, full_page_height=True)
-    browser.check('after_hover_full_height', retain_hover=True)
+    browser.check('hover_resize_after_full_height', retain_hover=True)
     browser.settings = replace(settings, full_page_height=False)
-    browser.check('after_hover')
+    browser.check('hover_resize_after')
 
     # Button in shadow root
     shadow_root_element = browser.find_element(By.ID, 'shadow-root')
     shadow_button = shadow_root_element.shadow_root.find_element(By.CSS_SELECTOR, 'button')
     browser.hover(shadow_button)
-    browser.check('shadow_after_hover')
+    browser.check('hover_resize_shadow_after')
     browser.settings = replace(settings, full_page_height=True)
-    browser.check('shadow_after_hover_full_height', retain_hover=True)
+    browser.check('hover_resize_shadow_after_full_height', retain_hover=True)
     browser.settings = replace(settings, full_page_height=False)
-    browser.check('shadow_after_hover')
+    browser.check('hover_resize_shadow_after')
+
+
+def test_scroll_to(live_url: LiveURL, get_browser: GetBrowserFixture) -> None:
+    settings = replace(scenarios.desktop.settings, width=500, height=150, full_page_height=False)
+    browser = get_browser(settings=settings)
+    browser.get(live_url())
+    browser.check('scroll_before')
+    browser.scroll_to(browser.find_element(By.TAG_NAME, 'h1'))
+    browser.check('scroll_after')
 
 
 def test_wait_for_element(live_url: LiveURL, browser: Browser) -> None:
@@ -125,11 +134,11 @@ def test_wait_for_download(live_url: LiveURL, browser: Browser) -> None:
 
 def test_login(live_url: LiveURL, browser: Browser, user: User) -> None:
     browser.get(live_url('internal'))
-    browser.check('before_login')
+    browser.check('login_before')
 
     browser.login(user)
     browser.get(live_url('internal'))
-    browser.check('after_login')
+    browser.check('login_after')
 
 
 @mark.django_db
